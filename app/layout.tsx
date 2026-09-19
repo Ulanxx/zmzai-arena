@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import "./globals.css";
 import { Nav } from "@/components/Nav";
 import { CloudSync } from "@/components/CloudSync";
+import { PageAnalytics } from "@/components/PageAnalytics";
 
 export const metadata: Metadata = {
   title: "Colophon · zmzai.cloud — AI 交易员验证竞技场",
@@ -16,6 +17,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <Nav />
         <CloudSync />
+        <PageAnalytics />
         <main className="mx-auto max-w-[1180px] px-5 pb-16">{children}</main>
       </body>
     </html>

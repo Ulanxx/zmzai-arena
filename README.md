@@ -129,6 +129,18 @@ curl -X POST https://arena.zmzai.cloud/api/billing/grant \
 # 登录用户用 account="user:<id>"（SSO 用户 id 可通过 /api/me 查询）
 ```
 
+### 访问分析（运营度量）
+
+页面访问走客户端 `sendBeacon` → `/api/collect` → JSONL 追加写（`ARENA_DATA_DIR/analytics-YYYYMM.jsonl`，
+日界按东八区）。**不执行 JS 的爬虫天然不计入——度量的是真人访问**（存量 `anon:<ip>` 账号多为爬虫，
+勿与 PV 混读）。查看汇总（鉴权与 grant 同款）：
+
+```bash
+curl -H "x-admin-secret: $BILLING_ADMIN_SECRET" \
+  "https://arena.zmzai.cloud/api/admin/analytics?days=14"
+# 返回：daily PV/UV（含空天）、topPaths / topRefs（站外来源，看分发渠道效果）、计费账户概览
+```
+
 ### 定价调整
 
 金额 / 周期 / 权益在 `src/lib/billing.ts` 的 `PLANS` 与 `PRICES` 常量；定价页文案在 `app/pricing/page.tsx`。
