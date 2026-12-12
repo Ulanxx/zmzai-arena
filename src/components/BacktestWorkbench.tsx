@@ -1,13 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { z } from "zod";
 
 import type { StrategyConfig } from "@/sim/strategies";
-import type { Attribution } from "@/sim/attribution";
-import type { Metrics } from "@/sim/metrics";
-import type { RobustnessCert } from "@/sim/robustness";
-import type { RawDecision } from "@/sim/engine";
 import { PageHeader } from "@zmzai/theme";
 
 export interface InstrumentOption {
@@ -27,32 +24,46 @@ export interface AgentPreset {
   cfg: StrategyConfig;
 }
 
-interface Snapshot {
-  symbols: string[];
-  days: number;
-  from: string | null;
-  to: string | null;
-}
-
-interface BacktestResponse {
-  engine: "sandbox" | "local";
-  runId?: string | null;
-  note?: string | null;
-  dataSource?: "sim" | "real";
-  simDays?: number;
-  snapshot?: Snapshot | null;
-  result: {
-    nav: number[];
-    positions: { code: string; name: string; qty: string; price: string; mv: string }[];
-    decisions: RawDecision[];
-    metrics: Metrics;
-    attribution: Attribution;
-    robustness: RobustnessCert;
-  };
-}
-
 const SIM_DAYS_OPTIONS = [60, 120, 252];
 const MAX_SYMBOLS = 8;
+const SS_KEY = "zmzai_arena_backtest_result_v1";
+const dataSourceSchema = z.enum(["sim", "real"]);
+
+// 缓存保存完整响应，读取时只校验结果区需要的字段。
+const resultViewSchema = z.object({
+  engine: z.enum(["sandbox", "local"]),
+  note: z.string().nullish(),
+  dataSource: dataSourceSchema.optional(),
+  snapshot: z.object({
+    symbols: z.array(z.string()),
+    days: z.number(),
+    from: z.string().nullable(),
+    to: z.string().nullable(),
+  }).nullish(),
+  result: z.object({
+    nav: z.array(z.number()),
+    decisions: z.array(z.object({ day: z.number(), action: z.string(), reason: z.string() })),
+    metrics: z.object({ totalReturn: z.number(), maxDD: z.number(), sharpe: z.number(), riskScore: z.number() }),
+    attribution: z.object({
+      luckShare: z.number(),
+      byBucket: z.array(z.object({ key: z.string(), label: z.string(), value: z.number() })),
+      note: z.string(),
+    }),
+    robustness: z.object({ label: z.string(), stabilityScore: z.number(), runs: z.number(), note: z.string() }),
+  }),
+});
+type BacktestResponse = z.infer<typeof resultViewSchema>;
+
+const savedBacktestSchema = z.object({
+  presetId: z.number(),
+  request: z.object({
+    cfg: z.unknown(),
+    dataSource: dataSourceSchema,
+    simDays: z.number().refine((days) => SIM_DAYS_OPTIONS.includes(days)),
+    symbols: z.array(z.string()).min(1).max(MAX_SYMBOLS).optional(),
+  }),
+  response: resultViewSchema,
+});
 
 export function BacktestWorkbench({
   presets,
@@ -70,6 +81,7 @@ export function BacktestWorkbench({
   const [error, setError] = useState<string | null>(null);
   const [needPro, setNeedPro] = useState(false);
   const [data, setData] = useState<BacktestResponse | null>(null);
+  const didRestore = useRef(false);
 
   const preset = presets.find((p) => p.id === presetId) ?? presets[0];
 
@@ -78,6 +90,30 @@ export function BacktestWorkbench({
     () => instruments.filter((i) => i.market === "A股" || i.market === "加密"),
     [instruments],
   );
+
+  useEffect(() => {
+    if (didRestore.current) return;
+    didRestore.current = true;
+    try {
+      const raw = sessionStorage.getItem(SS_KEY);
+      if (!raw) return;
+      const saved = savedBacktestSchema.parse(JSON.parse(raw));
+      const { request, response } = saved;
+      const savedPreset = presets.find((p) => p.id === saved.presetId);
+      if (!savedPreset || JSON.stringify(savedPreset.cfg) !== JSON.stringify(request.cfg)) return;
+      if (response.dataSource && response.dataSource !== request.dataSource) return;
+      if (request.dataSource === "real") {
+        if (!request.symbols?.every((code) => pool.some((i) => i.code === code))) return;
+        setSymbols(request.symbols);
+      }
+      setPresetId(saved.presetId);
+      setDataSource(request.dataSource);
+      setSimDays(request.simDays);
+      setData({ ...response, dataSource: request.dataSource });
+    } catch {
+      // 浏览器禁用存储或记录已损坏时，继续使用默认表单。
+    }
+  }, [presets, pool]);
 
   const filtered = useMemo(() => {
     const q = query.trim();
@@ -117,19 +153,20 @@ export function BacktestWorkbench({
     setBusy(true);
     setError(null);
     setNeedPro(false);
+    const request = {
+      cfg: preset.cfg,
+      simDays,
+      dataSource,
+      ...(dataSource === "real" ? { symbols } : {}),
+    };
     try {
       const res = await fetch("/api/backtest", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          cfg: preset.cfg,
-          simDays,
-          dataSource,
-          ...(dataSource === "real" ? { symbols } : {}),
-        }),
+        body: JSON.stringify(request),
         cache: "no-store",
       });
-      const json = (await res.json()) as BacktestResponse & { code?: string; error?: string };
+      const json = await res.json();
       if (res.status === 402) {
         setNeedPro(true);
         setError(json.error ?? "回测额度不足");
@@ -139,7 +176,17 @@ export function BacktestWorkbench({
         setError(json.error ?? `回测失败（${res.status}）`);
         return;
       }
-      setData(json);
+      const result = resultViewSchema.safeParse(json);
+      if (!result.success || (result.data.dataSource && result.data.dataSource !== request.dataSource)) {
+        setError("回测结果格式异常");
+        return;
+      }
+      setData({ ...result.data, dataSource: request.dataSource });
+      try {
+        sessionStorage.setItem(SS_KEY, JSON.stringify({ presetId: preset.id, request, response: json }));
+      } catch {
+        // 存储不可用时，本次成功结果仍可在当前页面查看。
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "网络异常，请稍后再试");
     } finally {
