@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { glossaryTerm } from "@/data/learn";
 
@@ -9,17 +9,46 @@ import { glossaryTerm } from "@/data/learn";
 // 数据源与学堂 glossary 单源;点击「深入了解」直达学堂对应篇章。
 export function TermHint({ termKey }: { termKey: string }) {
   const g = glossaryTerm(termKey);
-  const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
-
-  const open = useCallback(() => {
-    const el = document.getElementById(`termhint-${termKey}`);
-    if (!el) return;
-    const r = el.getBoundingClientRect();
+  const trigger = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const [pos, setPos] = useState<{ x: number; y: number; above: boolean } | null>(null);
+  const open = () => {
+    const rect = trigger.current?.getBoundingClientRect();
+    if (!rect) return;
+    const above = rect.top > 200;
     setPos({
-      x: Math.min(Math.max(r.left + r.width / 2, 150), (window.innerWidth || 800) - 150),
-      y: r.top - 8,
+      x: Math.min(Math.max(rect.left + rect.width / 2, 150), window.innerWidth - 150),
+      y: above ? rect.top : rect.bottom,
+      above,
     });
-  }, [termKey]);
+  };
+
+  useEffect(() => {
+    if (!pos) return;
+    const close = () => setPos(null);
+    const dismiss = (event: Event) => {
+      const target = event.target as Node;
+      if (!trigger.current?.contains(target) && !panel.current?.contains(target)) close();
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        close();
+        trigger.current?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("focusin", dismiss);
+    document.addEventListener("keydown", onKey);
+    window.addEventListener("scroll", close, true);
+    window.addEventListener("resize", close);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("focusin", dismiss);
+      document.removeEventListener("keydown", onKey);
+      window.removeEventListener("scroll", close, true);
+      window.removeEventListener("resize", close);
+    };
+  }, [pos]);
 
   if (!g) return null;
   const openNow = pos !== null;
@@ -30,12 +59,12 @@ export function TermHint({ termKey }: { termKey: string }) {
         id={`termhint-${termKey}`}
         type="button"
         aria-label={`${g.term}是什么`}
-        onMouseEnter={open}
-        onMouseLeave={() => setPos(null)}
-        onClick={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          openNow ? setPos(null) : open();
+        ref={trigger}
+        aria-expanded={openNow}
+        onClick={(event) => {
+          event.stopPropagation();
+          if (openNow) setPos(null);
+          else open();
         }}
         className={`inline-flex h-[15px] w-[15px] flex-none items-center justify-center rounded-full border border-line text-[10px] font-bold leading-none text-ink-3 transition-colors hover:border-accent hover:text-accent ${
           openNow ? "border-accent text-accent" : ""
@@ -46,11 +75,11 @@ export function TermHint({ termKey }: { termKey: string }) {
       {openNow &&
         createPortal(
           <div
-            className="fixed z-[80] w-[280px] -translate-x-1/2 -translate-y-full rounded-lg border border-line bg-paper p-3 shadow-lg"
-            style={{ left: pos.x, top: pos.y }}
-            onMouseEnter={() => setPos((p) => (p ? { ...p } : p))}
-            onMouseLeave={() => setPos(null)}
-            role="tooltip"
+            ref={panel}
+            className="fixed z-[80] w-[280px] rounded border border-line bg-surface p-3 shadow-lg"
+            style={{ left: pos.x, top: pos.y, translate: pos.above ? "-50% -100%" : "-50% 0" }}
+            role="region"
+            aria-label={g.term}
           >
             <div className="text-[13px] font-bold text-ink">{g.term}</div>
             <div className="mt-1 text-[12.5px] leading-relaxed text-ink-2">{g.short}</div>

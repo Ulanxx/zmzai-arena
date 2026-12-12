@@ -18,7 +18,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <Nav />
         <CloudSync />
         <PageAnalytics />
-        <main className="mx-auto max-w-[1180px] px-5 pb-16">{children}</main>
+        <main id="main" className="site-width pb-12">{children}</main>
       </body>
     </html>
   );

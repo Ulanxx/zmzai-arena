@@ -25,7 +25,7 @@ export function MyUserAgents() {
         </p>
         <Link
           href="/create"
-          className="mt-3 inline-block rounded bg-accent px-4 py-2 text-[13px] font-semibold text-accent-ink"
+          className="mt-3 inline-block primary-action"
         >
           + 创建我的第一个智能体
         </Link>

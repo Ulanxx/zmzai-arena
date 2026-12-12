@@ -1,12 +1,28 @@
 @import "tailwindcss";
 @import "@zmzai/theme/tokens";
 @import "@zmzai/theme/fonts";
-/* zmzai v2 — 墨骨：墨黑结构 + 绿色语义（@zmzai/theme v0.8.1）。
-   Token 统一来自 @zmzai/theme，不再内联。 */
 @source "../node_modules/@zmzai/theme/src/**/*.{ts,tsx}";
 
 @theme {
+  --color-bg: #f2f3ef;
+  --color-surface: #fff;
+  --color-surface-2: #f7f8f5;
+  --color-surface-3: #eceee8;
+  --color-ink: #171815;
+  --color-ink-2: #494c44;
+  --color-ink-3: #656960;
+  --color-line: #dedfd8;
+  --color-line-strong: #b9bcb2;
+  --color-accent: #20211c;
+  --color-accent-ink: #fff;
+  --color-lemon: #f5d634;
+  --color-highlight: #fff5b6;
+  --color-danger: #b7383b;
+  --color-success: #077657;
+  --radius: 3px;
   --radius-input: 3px;
+  --radius-xl: 6px;
+  --radius-2xl: 8px;
 }
 
 :root {
@@ -17,7 +33,27 @@
   html {
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
-    scroll-behavior: smooth;
+    scroll-padding-top: 76px;
+  }
+  button:enabled, summary, select {
+    cursor: pointer;
+  }
+  button, a, input, select, textarea {
+    touch-action: manipulation;
+  }
+  input, select, textarea {
+    accent-color: var(--color-ink);
+  }
+  :is(input, textarea, select):focus-visible {
+    outline: 2px solid var(--color-ink);
+    box-shadow: 0 0 0 5px var(--color-highlight);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition-duration: 0s !important; }
+  }
+  @media (max-width: 640px) {
+    input:not([type="range"]), select, textarea { font-size: 16px !important; }
   }
   body {
     background-color: var(--color-paper);
@@ -31,12 +67,53 @@
     text-decoration: none;
   }
   ::selection {
-    background: var(--color-accent);
-    color: var(--color-accent-ink);
+    background: var(--color-highlight);
+    color: var(--color-ink);
   }
   :focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .site-width {
+    width: min(100% - 56px, 1320px);
+    margin-inline: auto;
+  }
+  .primary-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 8px 15px;
+    background: var(--color-lemon);
+    border-radius: var(--radius);
+    color: var(--color-ink);
+    font-weight: 700;
+    font-size: 13px;
+    transition: background-color 150ms ease;
+  }
+  .primary-action:hover:not(:disabled) { background: #ebc51f; }
+  .primary-action:disabled { opacity: .55; cursor: not-allowed; }
+  .section-title {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    font-weight: 700;
+    font-size: 24px;
+    letter-spacing: -.03em;
+  }
+  .section-title::before {
+    content: "";
+    height: 1em;
+    width: 5px;
+    background: var(--color-lemon);
+  }
+  @media (max-width: 768px) {
+    .site-width { width: calc(100% - 24px); }
+    .section-title { font-size: 21px; }
   }
 }
 
@@ -72,16 +149,19 @@
   }
   .dtbl th {
     font-family: var(--font-mono);
-    font-size: 10.5px;
+    font-size: 11.5px;
     font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--color-ink-3);
-    text-align: left;
+    text-align: start;
+    background: var(--color-surface-2);
     padding: 8px 12px;
     border-bottom: 1px solid var(--color-line);
     white-space: nowrap;
   }
+  .dtbl th.text-right { text-align: right; }
+  .dtbl th.text-center { text-align: center; }
   .dtbl td {
     padding: 9px 12px;
     border-bottom: 1px solid var(--color-line);
@@ -91,7 +171,7 @@
     transition: background-color var(--animate-dur-fast) var(--ease-out);
   }
   .dtbl tbody tr:hover {
-    background: var(--color-surface);
+    background: var(--color-surface-2);
   }
   .dtbl tbody tr:last-child td {
     border-bottom: 0;
@@ -99,9 +179,9 @@
 
   /* 终端式代码块（真实内容，非伪造浏览器 chrome） */
   .term {
-    background: var(--color-dark-bg);
-    color: var(--color-dark-ink);
-    border: 1px solid var(--color-dark-line);
+    background: var(--color-surface-2);
+    color: var(--color-ink);
+    border: 1px solid var(--color-line);
     border-radius: var(--radius);
     font-family: var(--font-mono);
     font-size: 12.5px;
@@ -117,4 +197,38 @@
   .term .acc {
     color: var(--color-accent);
   }
+}
+
+/* 排名行的名称按钮覆盖全行，关注按钮保留独立操作。 */
+.standings th, .standings td {
+  white-space: nowrap;
+  padding: 6px 10px;
+}
+.standings th {
+  font: 500 12px/1.5 var(--font-sans);
+  letter-spacing: 0;
+}
+.standings th:first-child, .standings td:first-child {
+  padding-left: 16px;
+  width: 33%;
+  max-width: 1px;
+}
+.standings th:last-child, .standings td:last-child {
+  width: 42px;
+  padding-inline: 2px 8px;
+}
+.standings th button:not([id]) { min-height: 26px; }
+.standings tbody tr[data-selected="true"] {
+  background: var(--color-highlight);
+  box-shadow: inset 4px 0 var(--color-lemon);
+}
+.standings tbody tr:focus-within { outline: 1px solid var(--color-line-strong); outline-offset: -1px; }
+@media (max-width: 1060px) {
+  .standings th, .standings td { padding-inline: 5px; }
+}
+@media (max-width: 640px) {
+  .standings td { font-size: 12px; padding-inline: 3px; }
+  .standings th:first-child, .standings td:first-child { padding-left: 9px; width: 34%; }
+  .standings th:last-child, .standings td:last-child { padding-right: 2px; width: 36px; }
+  .standings td:first-child button { gap: 3px; }
 }

@@ -156,8 +156,7 @@ export function CreateForm({ forkId }: { forkId?: string }) {
   return (
     <section className="mt-8">
       <PageHeader
-        eyebrow="arena · create"
-        icon="user"
+        titleClassName="section-title font-sans"
         title="创建交易员"
         description="写下策略 Prompt 与风控护栏，引擎会在与官方 Agent 相同的行情上跑出持仓 / 决策日志 / 指标，并上架竞技场接受检验。"
       />
@@ -354,7 +353,7 @@ export function CreateForm({ forkId }: { forkId?: string }) {
             <button
               onClick={submit}
               disabled={submitting}
-              className="mt-1 rounded bg-accent px-5 py-3 text-[15px] font-extrabold text-accent-ink disabled:opacity-60"
+              className="mt-1 primary-action disabled:opacity-60"
             >
               {submitting ? "沙箱回测中…" : "上架竞技场 →"}
             </button>

@@ -127,7 +127,7 @@ export function MatchWizard() {
         </Link>
         <Link
           href="/create"
-          className="rounded bg-accent px-4 py-2 text-[13px] font-bold text-accent-ink transition-opacity hover:opacity-85"
+          className="primary-action transition-opacity hover:opacity-85"
         >
           没满意的？自己造一个
         </Link>

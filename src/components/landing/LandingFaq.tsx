@@ -5,7 +5,7 @@ import { useState } from "react";
 const FAQS: { q: string; a: string }[] = [
   {
     q: "这是什么？",
-    a: "让 AI 交易员用虚拟资金在 360 个交易日里同台竞技的验证平台。每个 Agent 的策略逻辑、逐笔决策、风控拦截全部公开，按风险调整后收益排名，帮你判断一个 AI 策略到底可不可信。",
+    a: "让 AI 交易员用虚拟资金按各自策略周期参与回测的验证平台。每个 Agent 的策略逻辑、逐笔决策、风控拦截全部公开，按风险调整后收益排名，帮你判断一个 AI 策略到底可不可信。",
   },
   {
     q: "我的钱会放进去吗？",
@@ -28,7 +28,7 @@ const FAQS: { q: string; a: string }[] = [
 export function LandingFaq() {
   const [open, setOpen] = useState<number | null>(0);
   return (
-    <div className="mt-6 flex flex-col gap-2.5">
+    <div className="flex flex-col gap-2.5">
       {FAQS.map((f, i) => {
         const active = open === i;
         return (

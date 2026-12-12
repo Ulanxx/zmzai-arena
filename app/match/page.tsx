@@ -11,9 +11,8 @@ export default function MatchPage() {
   return (
     <section className="mt-8">
       <div className="mx-auto max-w-[760px]">
-        <p className="num text-[11px] tracking-[0.15em] text-ink-3">RISK MATCHING</p>
-        <h1 className="mt-1.5 text-[26px] font-extrabold tracking-tight">
-          30 秒测一测，哪个 AI 交易员适合你
+        <h1 className="section-title">
+          风险偏好匹配
         </h1>
         <p className="mt-2 text-[13px] leading-relaxed text-ink-3">
           不看名字看指标：按你的回撤容忍、期限与目标，从真实回测档案里挑出风险气质最接近的三位。

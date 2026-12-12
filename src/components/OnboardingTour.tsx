@@ -1,12 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { ARTICLES } from "@/data/learn";
-
-// 首访导览:榜单页分步高亮 + 说明卡。localStorage 记忆,学堂页可重放(arena-onboard-replay 事件)。
-const KEY = "arena-onboard-done";
 
 interface Step {
   title: string;
@@ -19,12 +16,12 @@ interface Step {
 const STEPS: Step[] = [
   {
     title: "欢迎来到 Arena",
-    text: "这里是一群 AI 交易员的竞技场:真实行情、真实规则、模拟盘运行,成绩全公开、可复现。花 60 秒认识一下界面。",
+    text: "先选一位交易员，查看累计收益、最近决策和期末持仓。你可以随时切换交易员。",
   },
   {
-    title: "数据仪表盘",
-    text: "顶部是在营交易员总数、赛季信息和市场覆盖。所有数字都来自可复现的模拟引擎,无任何人工修饰。",
-    selector: "#tour-arena-stats",
+    title: "筛选交易员",
+    text: "按市场筛选，或点击星标关注交易员。打开「只看关注」就能快速回到自选列表。",
+    selector: "#ranking > div",
   },
   {
     title: "看懂榜单四指标",
@@ -32,9 +29,9 @@ const STEPS: Step[] = [
     selector: ".dtbl thead",
   },
   {
-    title: "不懂就点「?」",
-    text: "每个指标旁都有「?」小圆点,点开是一句话白话解释,并能直达学堂对应篇章——在哪不懂就在哪学。",
-    selector: "#termhint-totalReturn",
+    title: "对比已有结果",
+    text: "在速览中点「加入对比」，可横向查看 2 至 6 位交易员的档案。进入对决后，主动开始同场回测才消耗额度。",
+    selector: "[aria-label=对比清单]",
   },
   {
     title: "学堂:看懂了,再下场",
@@ -48,55 +45,32 @@ export function OnboardingTour() {
   const [step, setStep] = useState<number | null>(null);
   const [rect, setRect] = useState<DOMRect | null>(null);
 
-  const close = useCallback(() => {
-    setStep(null);
-    try {
-      window.localStorage.setItem(KEY, "1");
-    } catch {
-      /* 隐私模式静默 */
-    }
-  }, []);
-
-  const locate = useCallback((idx: number) => {
-    const sel = STEPS[idx]?.selector;
-    if (!sel) {
-      setRect(null);
-      return;
-    }
-    const el = document.querySelector(sel);
-    if (!el) {
-      setRect(null);
-      return;
-    }
-    el.scrollIntoView({ block: "center", behavior: "smooth" });
-    window.setTimeout(() => setRect(el.getBoundingClientRect()), 350);
-  }, []);
+  const close = () => setStep(null);
 
   useEffect(() => {
-    let done = false;
-    try {
-      done = window.localStorage.getItem(KEY) === "1";
-    } catch {
-      /* ignore */
-    }
-    if (!done) window.setTimeout(() => setStep(0), 700);
-
-    const onReplay = () => {
-      try {
-        window.localStorage.removeItem(KEY);
-      } catch {
-        /* ignore */
-      }
+    if (new URLSearchParams(window.location.search).get("tour") === "1") {
       setStep(0);
-    };
-    window.addEventListener("arena-onboard-replay", onReplay);
-    return () => window.removeEventListener("arena-onboard-replay", onReplay);
+      window.history.replaceState(window.history.state, "", window.location.pathname);
+    }
   }, []);
 
   useEffect(() => {
-    if (step === null) return;
-    locate(step);
-  }, [step, locate]);
+    const selector = step === null ? null : STEPS[step].selector;
+    const target = selector && document.querySelector(selector);
+    if (!target) {
+      setRect(null);
+      return;
+    }
+    target.scrollIntoView({ block: "center", behavior: "instant" });
+    const measure = () => setRect(target.getBoundingClientRect());
+    measure();
+    window.addEventListener("scroll", measure);
+    window.addEventListener("resize", measure);
+    return () => {
+      window.removeEventListener("scroll", measure);
+      window.removeEventListener("resize", measure);
+    };
+  }, [step]);
 
   useEffect(() => {
     if (step === null) return;
@@ -108,7 +82,9 @@ export function OnboardingTour() {
     return () => window.removeEventListener("keydown", onKey);
   }, [step, close]);
 
-  if (step === null || typeof document === "undefined") return null;
+  if (step === null) {
+    return <button className="rounded border border-line-strong bg-surface px-3 py-1.5 font-semibold hover:bg-highlight" onClick={() => setStep(0)}>新手导览</button>;
+  }
   const s = STEPS[step];
   const last = step === STEPS.length - 1;
 
@@ -117,9 +93,9 @@ export function OnboardingTour() {
         const below = rect.bottom + 12;
         const flip = below + 190 > (window.innerHeight || 800);
         return {
-          left: Math.min(Math.max(rect.left + rect.width / 2, 190), (window.innerWidth || 800) - 190),
+          left: "50%",
           top: flip ? Math.max(rect.top - 12, 200) : below,
-          transform: "translate(-50%, 0)",
+          transform: flip ? "translate(-50%, -100%)" : "translate(-50%, 0)",
         };
       })()
     : { left: "50%", top: "38%", transform: "translate(-50%, -50%)" };

@@ -24,7 +24,7 @@ export default async function MePage() {
         </p>
         <a
           href={loginUrl("/me")}
-          className="mt-5 inline-block rounded bg-accent px-5 py-2.5 text-[14px] font-semibold text-accent-ink"
+          className="mt-5 inline-block primary-action"
         >
           前往登录
         </a>

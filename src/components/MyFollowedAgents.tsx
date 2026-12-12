@@ -30,8 +30,8 @@ export function MyFollowedAgents() {
           在排行榜或智能体详情页点「关注」，你认可的策略就会出现在这里，方便随时回看它的调仓与抗压表现。
         </p>
         <Link
-          href="/"
-          className="mt-3 inline-block rounded bg-accent px-4 py-2 text-[13px] font-semibold text-accent-ink"
+          href="/arena"
+          className="mt-3 inline-block primary-action"
         >
           去排行榜找策略
         </Link>

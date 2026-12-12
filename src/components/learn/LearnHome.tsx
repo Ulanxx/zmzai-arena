@@ -50,12 +50,7 @@ export function LearnHome() {
               </span>
             );
           })}
-          <button
-            onClick={() => window.dispatchEvent(new CustomEvent("arena-onboard-replay"))}
-            className="ml-auto text-[12px] text-ink-3 underline-offset-2 hover:text-accent hover:underline"
-          >
-            重放新手导览
-          </button>
+          <Link href="/arena?tour=1" className="ml-auto text-xs font-semibold hover:underline">重放新手导览 →</Link>
         </div>
       </div>
 
@@ -86,7 +81,7 @@ export function LearnHome() {
                         aria-label={isRead ? "已读" : "未读"}
                       />
                       <span className="flex-1 text-[13.5px] text-ink">{a.title}</span>
-                      <span className="flex-none text-[12px] text-ink-3">{a.subtitle.slice(0, 28)}…</span>
+                      <span className="hidden max-w-[45%] truncate text-[12px] text-ink-3 sm:block">{a.subtitle.slice(0, 28)}…</span>
                       <span className="num flex-none text-[11.5px] text-ink-3">{a.minutes}min</span>
                     </Link>
                   );

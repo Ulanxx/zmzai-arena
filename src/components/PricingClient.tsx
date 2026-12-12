@@ -200,7 +200,7 @@ export function PricingClient() {
         <div className="mt-auto pt-6">
           {isPro ? (
             <>
-              <span className="inline-block w-full rounded bg-accent py-2.5 text-center text-[14px] font-semibold text-accent-ink">
+              <span className="inline-block w-full text-center primary-action">
                 ✓ 已开通 Pro
               </span>
               <div className="num mt-2 text-center text-[11.5px] text-ink-3">
@@ -213,7 +213,7 @@ export function PricingClient() {
             <div className="space-y-2">
               <button
                 onClick={() => setBetaOpen((v) => !v)}
-                className="w-full rounded bg-accent py-2.5 text-[14px] font-semibold text-accent-ink transition-colors hover:opacity-90"
+                className="w-full primary-action transition-colors hover:opacity-90"
               >
                 {betaOpen ? "收起申请说明" : "申请内测 Pro"}
               </button>
@@ -247,7 +247,7 @@ export function PricingClient() {
               <button
                 onClick={() => openPay("monthly")}
                 disabled={busy}
-                className="w-full rounded bg-accent py-2.5 text-[14px] font-semibold text-accent-ink transition-colors hover:opacity-90 disabled:opacity-50"
+                className="w-full primary-action transition-colors hover:opacity-90 disabled:opacity-50"
               >
                 {busy ? "正在生成支付链接…" : user ? "升级 Pro · ¥29/月" : "登录后升级"}
               </button>
@@ -333,7 +333,7 @@ export function PricingClient() {
                   href={payData.paymentUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-3 block w-full rounded bg-accent py-2.5 text-center text-[14px] font-semibold text-accent-ink transition-colors hover:opacity-90"
+                  className="mt-3 block w-full text-center primary-action transition-colors hover:opacity-90"
                 >
                   打开支付链接 ↗
                 </a>

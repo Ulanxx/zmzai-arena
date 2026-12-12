@@ -50,7 +50,9 @@ const SS_KEY = "zmzai_arena_battle_result_v1";
 
 export function Battle() {
   const sp = useSearchParams();
-  const pickId = Number(sp.get("pick") || 0);
+  const requested = useMemo(() => new Set(sp.getAll("pick").map(Number).filter(Number.isSafeInteger).slice(0, 6)), [sp]);
+  const [localAgents, setLocalAgents] = useState<Agent[]>([]);
+  useEffect(() => setLocalAgents(loadUserAgents()), []);
 
   const candidates = useMemo<BattleParticipant[]>(() => {
     const statics: BattleParticipant[] = STATIC_AGENTS.filter((a) => a.cfg).map((a) => ({
@@ -61,7 +63,7 @@ export function Battle() {
       cfg: a.cfg,
       simDays: a.simDays ?? a.days,
     }));
-    const mine: BattleParticipant[] = loadUserAgents()
+    const mine: BattleParticipant[] = localAgents
       .filter((a) => a.cfg)
       .map((a) => ({ id: a.id, name: a.name, emoji: a.emoji, style: a.style, cfg: a.cfg, simDays: a.simDays ?? a.days }));
     // 同名同风格去重（“重新验证”会产生同名用户副本，一个官方 + 多个副本会刷屏）：
@@ -75,15 +77,16 @@ export function Battle() {
       if (!cur) best.set(k, p);
       else if (!staticsKeys.has(k) && p.simDays! > cur.simDays!) best.set(k, p);
     }
-    // 预选 id 排最前，其余按夏普降序
-    return [...best.values()].sort((a, b) => {
-      if (a.id === pickId) return -1;
-      if (b.id === pickId) return 1;
-      return 0;
-    });
-  }, [pickId]);
+    // 从榜单明确选中的同名策略也要保留，避免对决时换成另一份配置。
+    const byId = new Map([...best.values()].map(p => [p.id, p]));
+    for (const p of mine) {
+      if (requested.has(p.id)) byId.set(p.id, p);
+    }
+    return [...byId.values()].sort((a, b) => Number(requested.has(b.id)) - Number(requested.has(a.id)));
+  }, [requested, localAgents]);
 
-  const [picked, setPicked] = useState<Set<number>>(() => (pickId ? new Set([pickId]) : new Set()));
+  const [selection, setSelection] = useState<Set<number> | null>(null);
+  const picked = selection ?? new Set(candidates.filter(p => requested.has(p.id)).map(p => p.id));
   const [state, setState] = useState<"pick" | "running" | "done" | "need-pro">("pick");
   const [needPro, setNeedPro] = useState<"quota" | "sim-days">("quota");
   const [error, setError] = useState<string | null>(null);
@@ -109,10 +112,10 @@ export function Battle() {
 
   const toggle = (id: number) => {
     if (state !== "pick") return;
-    setPicked((prev) => {
-      const next = new Set(prev);
+    setSelection((prev) => {
+      const next = new Set(prev ?? picked);
       if (next.has(id)) next.delete(id);
-      else next.add(id);
+      else if (next.size < 6) next.add(id);
       return next;
     });
   };
@@ -158,7 +161,7 @@ export function Battle() {
 
   const resetPick = () => {
     setResult(null);
-    setPicked(new Set());
+    setSelection(new Set());
     setState("pick");
   };
 
@@ -167,15 +170,8 @@ export function Battle() {
       {/* 标题 + 规则 */}
       <div className="border-b border-line pb-4">
         <PageHeader
-          eyebrow="arena · battle"
-          icon="bolt"
-          title="对决擂台"
-          description={
-            <>
-              选 2~6 名策略同场竞技：所有参赛者在<b className="text-ink-2">同一段新行情</b>（同随机种子、同周期）上重跑，
-              比逐日净值曲线与收益风险指标——公平对决，结果可复现。每场消耗 1 次回测配额。
-            </>
-          }
+          title={<span className="section-title font-sans">对决擂台</span>}
+          description="选择 2 至 6 位交易员在相同行情和周期下比较净值与风险。每场消耗 1 次回测额度。"
         />
       </div>
 
@@ -199,6 +195,7 @@ export function Battle() {
           <Link href="/pricing" className="ml-2 font-bold text-accent hover:underline">
             查看 Pro 权益 →
           </Link>
+          <button className="ml-3 underline" onClick={() => setState("pick")}>返回选人</button>
         </div>
       ) : (
         <>
@@ -216,11 +213,13 @@ export function Battle() {
                 return (
                   <button
                     key={c.id}
+                    aria-pressed={sel}
+                    disabled={state !== "pick" || (!sel && picked.size >= 6)}
                     onClick={() => toggle(c.id)}
                     className={`flex items-center gap-2.5 rounded border px-3 py-2.5 text-left transition-colors ${
                       sel
-                        ? "border-accent bg-accent/8"
-                        : "border-line bg-surface hover:border-accent/50"
+                        ? "border-ink bg-highlight"
+                        : "border-line bg-surface hover:border-accent/50 disabled:opacity-60"
                     }`}
                   >
                     <span className="flex h-8 w-8 flex-none items-center justify-center rounded bg-surface-2 text-[16px]">
@@ -252,11 +251,16 @@ export function Battle() {
           <div className="mt-5 flex items-center gap-3">
             <button
               onClick={battle}
-              disabled={picked.size < 2 || state === "running"}
-              className="rounded bg-accent px-6 py-2.5 text-[14px] font-extrabold text-accent-ink transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-35"
+              disabled={picked.size < 2 || state !== "pick"}
+              className="primary-action transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-35"
             >
               {state === "running" ? "同场回测中…" : "⚔ 开始对决"}
             </button>
+            {state === "pick" && (
+              <span className="text-xs text-ink-2" aria-live="polite">
+                {picked.size < 2 ? `还需选择 ${2 - picked.size} 位` : `已选 ${picked.size} 位 · 消耗 1 次额度`}
+              </span>
+            )}
             {state === "running" && (
               <span className="text-[12.5px] text-ink-3">全员在同一段新行情上重跑，约需 10~30 秒</span>
             )}

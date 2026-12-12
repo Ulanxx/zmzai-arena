@@ -114,24 +114,17 @@ export function AgentDetail({ agent }: { agent: Agent }) {
 
   return (
     <div>
-      <button
-        onClick={() => {
-          if (window.history.length > 1) router.back();
-          else router.push("/");
-        }}
-        className="mt-5 font-semibold text-accent"
-      >
+      <Link href="/arena" className="mt-5 inline-block text-[13px] font-semibold hover:underline">
         ← 返回竞技场
-      </button>
+      </Link>
 
-      {/* 终端验证结论条（真实校验结果，非装饰） */}
-      <div className="term mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2.5 text-[12px]">
-        <span className="acc">zmzai-arena$</span>
-        <span className="text-dark-ink/70">verify --id={agent.id} --engine={agent.engine ?? "local"}</span>
-        <span className="ok">✓ integrity {verified === null ? "…" : verified ? "MATCH" : "MISMATCH"}</span>
-        <span className="ok">✓ 反前瞻护栏</span>
-        <span className="ok">✓ A股实盘行情 · 模拟撮合 · 无真实资金</span>
-        <span className="warn">360 交易日</span>
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 border border-line bg-surface px-4 py-2.5 text-xs text-ink-2">
+        <span className={verified === false ? "text-danger" : "text-success"}>
+          {verified === null ? "正在校验存证…" : verified ? "✓ 存证一致" : "存证不匹配"}
+        </span>
+        <span>反前瞻护栏</span>
+        <span>模拟撮合</span>
+        <span className="num">{agent.simDays ?? agent.days} 交易日</span>
       </div>
 
       {/* header：名称 + 操作（关注 / Fork 均为真实交互） */}
@@ -202,7 +195,7 @@ export function AgentDetail({ agent }: { agent: Agent }) {
           </Link>
           <Link
             href={`/create?fork=${agent.id}`}
-            className="rounded bg-accent px-3.5 py-2 text-[13px] font-semibold text-accent-ink"
+            className="primary-action"
           >
             ⑂ Fork 策略
           </Link>
@@ -329,7 +322,7 @@ export function AgentDetail({ agent }: { agent: Agent }) {
         <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-line pt-3">
           <Link
             href={`/portfolio?follow=${agent.id}&capital=${invest}`}
-            className="rounded bg-accent px-4 py-2 text-[13px] font-bold text-accent-ink transition-colors hover:opacity-90"
+            className="primary-action transition-colors hover:opacity-90"
           >
             一键跟投 ¥{invest.toLocaleString("zh-CN")}
           </Link>

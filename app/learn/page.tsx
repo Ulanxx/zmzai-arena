@@ -12,10 +12,9 @@ export default function LearnPage() {
   return (
     <section className="mt-8">
       <div className="mx-auto max-w-[760px]">
-        <p className="num text-[11px] tracking-[0.15em] text-ink-3">LEARN</p>
-        <h1 className="mt-1.5 text-[26px] font-extrabold tracking-tight">学堂:看懂了,再下场</h1>
+        <h1 className="section-title">投研学堂</h1>
         <p className="mt-2 text-[13px] leading-relaxed text-ink-3">
-          {ARTICLES.length} 篇白话百科,从「净值是什么」讲到「跟单怎么复盘」。每篇几分钟,读完点亮徽章;榜单里遇到不懂的指标,点旁边的「?」直达对应篇章。
+          {ARTICLES.length} 篇短文，涵盖净值、回撤、策略筛选和跟单复盘。点击榜单里的「?」可查阅对应篇章。
         </p>
       </div>
       <div className="mx-auto max-w-[760px]">

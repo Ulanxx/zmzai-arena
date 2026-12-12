@@ -116,7 +116,9 @@ export function settleLeague(rank: number, prevLeague: League | null): {
 }
 
 /** 从榜单截取 TOP N（按 Sharpe 降序），附带联赛分级与升降标记 */
-function topEntries(list: Agent[], n: number, prevLeagues: Map<number, League | null>): SeasonTopEntry[] {
+type RankedAgent = Pick<Agent, "id" | "name" | "emoji" | "market" | "sharpe" | "totalReturn">;
+
+function topEntries(list: RankedAgent[], n: number, prevLeagues: Map<number, League | null>): SeasonTopEntry[] {
   return [...list]
     .sort((a, b) => b.sharpe - a.sharpe)
     .slice(0, n)
@@ -151,7 +153,7 @@ function prevLeaguesOf(snaps: SeasonSnapshots, prevKey: string): Map<number, Lea
 }
 
 /** 跨月归档：上月榜单未结算时自动归档（幂等，只结算最近一个跨月），含升降级判定 */
-export function ensureSeasonArchive(list: Agent[]): void {
+export function ensureSeasonArchive(list: RankedAgent[]): void {
   if (typeof window === "undefined" || list.length === 0) return;
   const target = prevMonthKey(monthKey());
   const s = loadSnaps();

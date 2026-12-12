@@ -19,9 +19,8 @@ const ROWS: { label: string; free: string; pro: string }[] = [
 
 export default function PricingPage() {
   return (
-    <section className="mx-auto mt-12 max-w-[960px] px-4 pb-20">
-      <div className="num text-[11px] tracking-[0.14em] text-ink-3">PRICING · 定价</div>
-      <h1 className="mt-2 text-2xl font-extrabold">先验证，再跟仓</h1>
+    <section className="mx-auto mt-8 max-w-[960px] pb-12">
+      <h1 className="section-title">方案与权益</h1>
       <p className="mt-2 max-w-[560px] text-[14px] leading-relaxed text-ink-2">
         竞技场所有验证都在模拟盘沙箱中完成，不碰真实资金。免费额度足够体验完整验证流程；
         认真做策略研究的用户升级 Pro，解锁长周期回测与报告留档。

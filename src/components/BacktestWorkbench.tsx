@@ -197,17 +197,10 @@ export function BacktestWorkbench({
   const real = data?.dataSource === "real";
 
   return (
-    <div className="py-10">
+    <div className="py-7">
       <PageHeader
-        eyebrow="arena · backtest"
-        icon="activity"
-        title="回测工作台"
-        description={
-          <>
-            用官方智能体的策略配置跑一次回测。<b>仿真</b>用本地种子化行情（可复现，与竞技场同口径）；
-            <b>实盘</b>用 zmzai-data 拉真实日线冻结成快照后跑同一套引擎（含手续费 / 滑点 / 涨跌停约束）。
-          </>
-        }
+        title={<span className="section-title font-sans">回测工作台</span>}
+        description="仿真行情可重复验证策略。实盘行情使用冻结的真实日线，两种模式均为模拟撮合。"
       />
 
       {/* ---- 配置区 ---- */}
@@ -217,6 +210,7 @@ export function BacktestWorkbench({
           {(["sim", "real"] as const).map((k) => (
             <button
               key={k}
+              aria-pressed={dataSource === k}
               onClick={() => setDataSource(k)}
               className={`rounded border px-3 py-1.5 text-[13px] transition-colors ${
                 dataSource === k
@@ -236,8 +230,9 @@ export function BacktestWorkbench({
 
         <div className="mt-5 grid gap-5 sm:grid-cols-2">
           <div>
-            <div className="text-[13px] font-semibold">策略（官方智能体）</div>
+            <label htmlFor="strategy" className="text-[13px] font-semibold">策略（官方智能体）</label>
             <select
+              id="strategy"
               value={preset?.id ?? ""}
               onChange={(e) => setPresetId(Number(e.target.value))}
               className="mt-2 w-full rounded border border-line bg-surface-2 px-3 py-2 text-[13px] text-ink"
@@ -249,7 +244,7 @@ export function BacktestWorkbench({
               ))}
             </select>
             <p className="mt-1.5 text-[11.5px] text-ink-3">
-              沿用该智能体的风格与风控护栏；v1 实盘回测只支持官方智能体（用户智能体存在本地，服务端无法还原）。
+              沿用官方交易员的策略参数与风控规则。
             </p>
           </div>
 
@@ -259,6 +254,7 @@ export function BacktestWorkbench({
               {SIM_DAYS_OPTIONS.map((d) => (
                 <button
                   key={d}
+                  aria-pressed={simDays === d}
                   onClick={() => setSimDays(d)}
                   className={`rounded border px-3 py-1.5 text-[13px] transition-colors ${
                     simDays === d ? "border-accent bg-accent text-accent-ink" : "border-line text-ink-2 hover:border-line-strong"
@@ -281,9 +277,19 @@ export function BacktestWorkbench({
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
+                aria-label="搜索代码或名称"
                 placeholder="搜索代码或名称"
                 className="w-48 rounded border border-line bg-surface-2 px-2.5 py-1.5 text-[12.5px] text-ink placeholder:text-ink-3"
               />
+            </div>
+            <div className="mt-3 flex flex-wrap items-center gap-2" aria-label="已选标的">
+              {symbols.map(code => (
+                <button key={code} onClick={() => toggleCode(code)} aria-label={`将 ${code} 移出已选标的`}
+                  className="rounded bg-highlight px-2.5 py-1.5 text-xs font-semibold">
+                  {code} ×
+                </button>
+              ))}
+              {symbols.length === MAX_SYMBOLS && <span className="text-xs text-ink-2">已选满，请先移除一个标的。</span>}
             </div>
             <div className="mt-3 max-h-56 overflow-y-auto rounded border border-line bg-surface-2 p-3">
               {query ? (
@@ -314,19 +320,19 @@ export function BacktestWorkbench({
           </div>
         )}
 
-        <div className="mt-5 flex flex-wrap items-center gap-3">
+        <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-line pt-4">
           <button
             onClick={run}
             disabled={busy}
-            className="rounded bg-accent px-5 py-2.5 text-[14px] font-semibold text-accent-ink transition-opacity hover:opacity-90 disabled:opacity-50"
+            className="primary-action transition-opacity hover:opacity-90 disabled:opacity-50"
           >
             {busy ? "回测中…" : dataSource === "real" ? "▶ 实盘回测" : "▶ 开始回测"}
           </button>
-          <span className="text-[11.5px] text-ink-3">实盘与仿真共用同一份 Free / Pro 回测额度</span>
+          <span className="text-[11.5px] text-ink-3">每次运行消耗 1 次回测额度</span>
         </div>
 
         {error && (
-          <div className="mt-4 border border-warning/40 bg-warning/10 px-3.5 py-2.5 text-[12.5px] text-warning">
+          <div role="alert" className="mt-4 border border-warning/40 bg-warning/10 px-3.5 py-2.5 text-[12.5px] text-warning">
             <span>{error}</span>
             {needPro && (
               <Link href="/pricing" className="ml-2 font-semibold underline underline-offset-2">
@@ -356,6 +362,7 @@ function Chip({
 }) {
   return (
     <button
+      aria-pressed={on}
       onClick={() => onToggle(opt.code)}
       className={`rounded border px-2 py-1 text-[12px] transition-colors ${
         on ? "border-accent bg-accent text-accent-ink" : "border-line bg-surface text-ink-2 hover:border-line-strong"
