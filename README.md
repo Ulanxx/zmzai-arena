@@ -1,8 +1,8 @@
-# zmzai-data
+# Data · Ulanxx
 
-统一行情服务 —— 给 zmzai 生态（arena / agent / relay …）提供 A股与加密的日线 / 报价 API。
+[Ulanxx 生态](https://github.com/Ulanxx#ulanxx-生态)中的行情服务，为 Arena 等应用提供 A 股与加密资产的日线和报价 API。
 
-`https://d.zmzai.cloud` · 本地 `http://127.0.0.1:3004`
+`https://data.zmzai.cloud` · 本地 `http://127.0.0.1:3004`
 
 ## 职责
 
