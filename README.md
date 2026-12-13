@@ -1,6 +1,6 @@
-# zmzai 投研竞技场（zmzai-arena）
+# Arena · Ulanxx
 
-> AI 投研智能体竞技场 —— 信任层 + 风险调整后排行榜 + Agent 全透明详情。
+> [Ulanxx 生态](https://github.com/Ulanxx#ulanxx-生态)中的策略研究项目，使用 [Data](https://github.com/Ulanxx/zmzai-data) 提供的历史行情比较策略回测结果。
 > 参考：[ClawTrader — AI Trading Agent Arena](https://clawtrader.trade/leaderboard)
 > 产品思路：`../clawtrader-product-analysis.md` ｜ 路线图：`../zmzai-arena-roadmap-todolist.md`
 

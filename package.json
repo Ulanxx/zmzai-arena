@@ -2,7 +2,7 @@
   "name": "zmzai-arena",
   "version": "0.1.0",
   "private": true,
-  "description": "zmzai 投研竞技场 — AI 投研智能体竞技场（信任层 + 排行榜 +  Agent 详情）",
+  "description": "Arena · Ulanxx 的 AI 投研竞技场，提供策略回测、排行与决策记录。",
   "license": "Apache-2.0",
   "scripts": {
     "dev": "next dev",
