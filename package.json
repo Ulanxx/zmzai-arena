@@ -1,0 +1,19 @@
+{
+  "name": "arena-monorepo",
+  "private": true,
+  "packageManager": "pnpm@10.34.5",
+  "scripts": {
+    "bootstrap": "pnpm -C apps/web install --frozen-lockfile && pnpm -C apps/data install --frozen-lockfile",
+    "dev": "pnpm dev:web",
+    "dev:web": "pnpm -C apps/web dev",
+    "dev:data": "pnpm -C apps/data dev",
+    "start": "pnpm -C apps/web start",
+    "start:data": "pnpm -C apps/data start",
+    "typecheck": "pnpm -C apps/web typecheck && pnpm -C apps/data typecheck",
+    "test": "pnpm -C apps/data test && pnpm -C apps/web test",
+    "smoke": "node --test scripts/smoke.mjs",
+    "build": "pnpm build:web && pnpm build:data",
+    "build:web": "pnpm -C apps/web build",
+    "build:data": "pnpm -C apps/data build"
+  }
+}

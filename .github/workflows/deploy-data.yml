@@ -1,0 +1,21 @@
+name: Deploy Data
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/data/**'
+      - 'packages/contracts/**'
+      - '.github/workflows/deploy-data.yml'
+      - '.github/workflows/deploy-service.yml'
+      - 'scripts/pack.sh'
+      - 'package.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  data:
+    uses: ./.github/workflows/deploy-service.yml
+    with:
+      service: data
+    secrets:
+      HK_DEPLOY_KEY: ${{ secrets.HK_DATA_DEPLOY_KEY || secrets.HK_DEPLOY_KEY }}

@@ -4,7 +4,7 @@
 // 数据源为结构化的 positions（零算力、零配额），非真实标的的篮子仓位
 // （如对冲风格的「多头/空头」）按 code 不在 INSTRUMENT_MAP 中天然过滤。
 
-import { INSTRUMENT_MAP } from "@/sim/market";
+import { INSTRUMENT_MAP } from "@arena/engine/market";
 import type { Agent } from "@/data/agents";
 
 // 免费可见条数（引流），Pro 解锁全部

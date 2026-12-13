@@ -5,17 +5,17 @@
 // 设计：agents.ts 是服务端模块（加载时跑仿真），用户 Agent 无法混入其静态数组，
 // 因此用户 Agent 仅存于客户端 localStorage，由本模块在客户端合并与解析。
 
-import { INSTRUMENT_MAP } from "@/sim/market";
-import { runSimulation, type RawDecision, type Tier as SimTier } from "@/sim/engine";
-import { DEFAULT_CIRCUIT_BREAKER, type StrategyConfig, type StyleKey } from "@/sim/strategies";
-import { REAL_INDEXES } from "@/data/index-real";
-import { BENCH_INDEX, excessOf, windowReturn, MARKET_DAYS } from "@/sim/index-market";
-import { stressForConfig, type AgentStress, type SimSpec } from "@/sim/stress";
-import { attributeReturn, type Attribution } from "@/sim/attribution";
-import { certifyRobustness, type RobustnessCert } from "@/sim/robustness";
+import { INSTRUMENT_MAP } from "@arena/engine/market";
+import { runSimulation, type RawDecision, type Tier as SimTier } from "@arena/engine/engine";
+import { DEFAULT_CIRCUIT_BREAKER, type StrategyConfig, type StyleKey } from "@arena/engine/strategies";
+import { REAL_INDEXES } from "@arena/engine/data/index-real";
+import { BENCH_INDEX, excessOf, windowReturn, MARKET_DAYS } from "@arena/engine/index-market";
+import { stressForConfig, type AgentStress, type SimSpec } from "@arena/engine/stress";
+import { attributeReturn, type Attribution } from "@arena/engine/attribution";
+import { certifyRobustness, type RobustnessCert } from "@arena/engine/robustness";
 import { computeIntegrityHash } from "@/lib/integrity";
 import { type Agent, type Decision, market, agents as STATIC_AGENTS } from "@/data/agents";
-import type { Metrics } from "@/sim/metrics";
+import type { Metrics } from "@arena/engine/metrics";
 import { loadUserAgents } from "./userAgentStorage";
 
 export { loadUserAgents, saveUserAgent, getUserAgent, deleteUserAgent, syncUserAgents } from "./userAgentStorage";

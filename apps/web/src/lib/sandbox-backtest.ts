@@ -5,14 +5,15 @@
 //   POST /api/internal/agent/runs   提交结构化执行（Bearer 服务密钥 + requestId 幂等）
 //   GET  /api/internal/agent/runs/:runId        轮询状态
 //   GET  /api/internal/agent/runs/:runId/artifacts/result.json   取回产物
-// 回测脚本 = esbuild 打包 scripts/backtest-entry.ts（含 src/sim 全部引擎，单文件 CJS），
+// 回测脚本 = esbuild 打包 scripts/backtest-entry.ts（含 packages/engine 回测引擎，单文件 CJS），
 // 作为 snapshot 文件 backtest.cjs 提交；沙箱内 node backtest.cjs 读取 config.json 输出 result.json。
 
 import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { assembleBacktestResult, type BacktestInput, type BacktestResult } from "./backtest-assemble";
-import type { PriceSeries } from "../sim/market";
+import { assembleBacktestResult, type BacktestInput, type BacktestResult } from "@arena/engine/backtest-assemble";
+import type { PriceSeries } from "@arena/engine/market";
 
 const sandboxUrl = () => (process.env.SANDBOX_URL?.trim() || "https://z.zmzai.cloud").replace(/\/$/, "");
 const sandboxSecret = () => process.env.SANDBOX_AGENT_SERVICE_SECRET?.trim() ?? "";
@@ -24,6 +25,12 @@ const globalCache = globalThis as typeof globalThis & { __arenaBacktestBundle?: 
 
 function bundleBacktestScript(): string {
   if (globalCache.__arenaBacktestBundle) return globalCache.__arenaBacktestBundle.text;
+  // 部署包仅包含构建结果，运行时无需访问仓库外层的引擎源码。
+  if (process.env.NODE_ENV === "production") {
+    const text = readFileSync(join(process.cwd(), ".next/arena-backtest.cjs"), "utf8");
+    globalCache.__arenaBacktestBundle = { text };
+    return text;
+  }
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const esbuild = require("esbuild") as typeof import("esbuild");
   const built = esbuild.buildSync({

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { agents } from "@/data/agents";
-import { INSTRUMENT_OPTIONS } from "@/sim/market";
+import { INSTRUMENT_OPTIONS } from "@arena/engine/market";
 import {
   BacktestWorkbench,
   type AgentPreset,

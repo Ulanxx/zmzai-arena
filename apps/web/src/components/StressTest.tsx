@@ -5,7 +5,7 @@ import Link from "next/link";
 import { stressResults, STRESS_SCENARIOS, agents, type Agent } from "@/data/agents";
 import { loadUserAgents } from "@/lib/userAgents";
 import { fmtPct } from "@/lib/format";
-import type { AgentStress, StressStatus } from "@/sim/stress";
+import type { AgentStress, StressStatus } from "@arena/engine/stress";
 
 const statusCls = (s: StressStatus): string => {
   switch (s) {

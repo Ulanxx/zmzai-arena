@@ -9,12 +9,12 @@
 // 输出 result.json：
 //   { nav, positions, decisions, metrics, attribution, robustness, stress, engine: "sandbox" }
 //
-// 回测链路复用 src/lib/backtest-assemble.ts（与 arena 服务端降级路径同源），
+// 回测链路复用 packages/engine/backtest-assemble.ts（与 arena 服务端降级路径同源），
 // 保证沙箱回测与本地回测在相同输入下结果一致、数据契约一致。
 
 import { readFileSync, writeFileSync } from "node:fs";
 
-import { assembleBacktestResult, type BacktestInput } from "../src/lib/backtest-assemble";
+import { assembleBacktestResult, type BacktestInput } from "../../../packages/engine/backtest-assemble";
 
 function loadConfig(): BacktestInput {
   const raw = readFileSync("config.json", "utf8");

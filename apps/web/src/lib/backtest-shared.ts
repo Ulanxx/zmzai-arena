@@ -3,13 +3,13 @@
 // 避免恶意参数打爆本地降级引擎（CPU / 内存），也保证两套 API 校验口径一致。
 
 import type { NextRequest } from "next/server";
-import { INSTRUMENT_MAP } from "@/sim/market";
-import { STRATEGIES, type StyleKey, type StrategyConfig } from "@/sim/strategies";
+import { INSTRUMENT_MAP } from "@arena/engine/market";
+import { STRATEGIES, type StyleKey, type StrategyConfig } from "@arena/engine/strategies";
 
 export const MAX_PARTICIPANTS = 6; // 一场对决最多参赛者
 export const MIN_PARTICIPANTS = 2;
 
-// 允许的风格（与 src/sim/strategies 的 StyleKey 一一对应）
+// 允许的风格（与 packages/engine/strategies 的 StyleKey 一一对应）
 const STYLE_KEYS: StyleKey[] = [...new Set(STRATEGIES.map((s) => s.style))];
 
 export interface SanitizedCfg {

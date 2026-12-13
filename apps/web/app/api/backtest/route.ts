@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import { AUTH_ORIGIN, type SessionUser } from "@/lib/auth";
-import { MARKET_DAYS, GLOBAL_SEED, type BacktestInput } from "@/lib/backtest-assemble";
+import { MARKET_DAYS, GLOBAL_SEED, type BacktestInput } from "@arena/engine/backtest-assemble";
 import { runBacktest } from "@/lib/sandbox-backtest";
 import { accountKey, consumeQuota, peekQuota, BillingStoreError } from "@/lib/billing-store";
 import { PLANS } from "@/lib/billing";
@@ -14,7 +14,7 @@ import {
   clientIp,
   allowRequest,
 } from "@/lib/backtest-shared";
-import { loadRealMarket, snapshotRange, type PriceSeries } from "@/sim/market";
+import { loadRealMarket, snapshotRange, type PriceSeries } from "@arena/engine/market";
 import { DataServiceError, fetchBars } from "@/lib/data-client";
 import { emitUsage, runWithTrace } from "@/lib/telemetry";
 

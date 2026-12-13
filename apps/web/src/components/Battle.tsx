@@ -7,7 +7,7 @@ import { agents as STATIC_AGENTS, type Agent } from "@/data/agents";
 import { loadUserAgents } from "@/lib/userAgents";
 import { fmtPct, riskColor, engineBadge, engineCls } from "@/lib/format";
 import { PageHeader } from "@zmzai/theme";
-import type { Metrics } from "@/sim/metrics";
+import type { Metrics } from "@arena/engine/metrics";
 
 // 对决擂台：2~6 名 Agent 在「同一段新行情（同 seed + 同周期）」上重跑，
 // 比逐日净值曲线、总收益、夏普、回撤——公平竞技，结果可复现（同 seed）。

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { z } from "zod";
 
-import type { StrategyConfig } from "@/sim/strategies";
+import type { StrategyConfig } from "@arena/engine/strategies";
 import { PageHeader } from "@zmzai/theme";
 
 export interface InstrumentOption {

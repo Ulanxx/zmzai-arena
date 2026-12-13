@@ -5,14 +5,14 @@
 // 2. arena 服务端本地降级（sandbox 不可达 / 限流 / 失败时直接同步执行）
 // 纯函数、无外部依赖，可被 esbuild 打包进沙箱单文件。
 
-import { generateMarket, type PriceSeries } from "../sim/market";
-import { REAL_INDEXES } from "../data/index-real";
-import { runSimulation, type SimResult, type Tier } from "../sim/engine";
-import { MARKET_DAYS } from "../sim/index-market";
-import { attributeReturn, type Attribution } from "../sim/attribution";
-import { certifyRobustness, type RobustnessCert } from "../sim/robustness";
-import { stressForConfig, type AgentStress, type SimSpec } from "../sim/stress";
-import type { StrategyConfig } from "../sim/strategies";
+import { generateMarket, type PriceSeries } from "./market";
+import { REAL_INDEXES } from "./data/index-real";
+import { runSimulation, type SimResult, type Tier } from "./engine";
+import { MARKET_DAYS } from "./index-market";
+import { attributeReturn, type Attribution } from "./attribution";
+import { certifyRobustness, type RobustnessCert } from "./robustness";
+import { stressForConfig, type AgentStress, type SimSpec } from "./stress";
+import type { StrategyConfig } from "./strategies";
 
 // 与 src/data/agents.ts 的 GLOBAL_SEED / MARKET_DAYS 保持一致（同一段可复现行情）；
 // MARKET_DAYS 唯一常量源在 sim/index-market.ts

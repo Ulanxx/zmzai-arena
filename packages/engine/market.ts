@@ -1,11 +1,11 @@
-// 行情引擎：A 股标的默认接入真实日 K（前复权，见 src/data/market-real.ts，由
+// 行情引擎：A 股标的默认接入真实日 K（前复权，见 data/market-real.ts，由
 // scripts/fetch-market.mjs 拉取生成）；其余市场（美股/加密）保持种子化 GBM 模拟。
 // 实盘标的池由拉取脚本按成交额排行榜动态扩展（当前 ~300 只），基础池仅定义
 // 美股/加密 + A 股锚点（自定义 drift/vol 优先，未在基础池的实盘标的自动并入）。
 
 import { makeRng, gaussian, hashStr } from "./rng";
-import { REAL_MARKET_NAMES, REAL_LAST_CLOSE } from "@/data/market-real";
-import { REAL_INDEXES } from "@/data/index-real";
+import { REAL_MARKET_NAMES, REAL_LAST_CLOSE } from "./data/market-real";
+import { REAL_INDEXES } from "./data/index-real";
 
 export type MarketKind = "A股" | "港股" | "美股" | "加密" | "A股指数";
 

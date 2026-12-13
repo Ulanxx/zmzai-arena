@@ -1,23 +1,15 @@
+import type { Bar, BarRange } from "../../../../packages/contracts/market";
+export type { Bar, BarRange } from "../../../../packages/contracts/market";
+
 // 行情服务数据契约。
 //
-// Bar 字段刻意与 zmzai-arena 引擎的 Bar（src/sim/market.ts）对齐：
+// Bar 字段刻意与 zmzai-arena 引擎的 Bar（packages/engine/market.ts）对齐：
 //   arena: { t, date?, open?, close, high, low, volume? }
 //   本服务序列化时带上 date（ISO yyyy-mm-dd），arena 侧 loadRealMarket 再补索引 t。
 // 单位约定：价格 = 报价货币（A股 元 / 加密 USDT），volume = 标的原生数量
 //   A股 = 股（Tushare 原始「手」已 ×100 归一），加密 = 币（如 BTC 的数量）。
 
 export type Market = "A股" | "加密";
-
-/** 日线 K 线（升序：早 → 晚） */
-export interface Bar {
-  /** 交易日 / 自然日，yyyy-mm-dd（加密为 UTC 自然日） */
-  date: string;
-  open: number;
-  high: number;
-  low: number;
-  close: number;
-  volume: number;
-}
 
 export interface Quote {
   /** 归一化的规范代码（A股 6 位数字 / 加密 base，如 BTC） */
@@ -48,8 +40,6 @@ export interface Fundamental {
   source: string;
   asOf: string;
 }
-
-export type BarRange = "1m" | "3m" | "6m" | "1y";
 
 export const BAR_RANGES: BarRange[] = ["1m", "3m", "6m", "1y"];
 

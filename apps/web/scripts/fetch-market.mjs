@@ -1,5 +1,5 @@
-// 拉取 A 股真实日 K（前复权），生成 src/data/market-real.ts（个股行情）与
-// src/data/index-real.ts（大盘指数行情）两个纯数据模块。指数独立成模块是为了
+// 拉取 A 股真实日 K（前复权），生成 packages/engine/data/market-real.ts（个股行情）与
+// packages/engine/data/index-real.ts（大盘指数行情）两个纯数据模块。指数独立成模块是为了
 // 沙箱回测 bundle 只需指数数据（~150KB），不必拉入 ~8MB 的个股全量行情。
 //
 // 标的池：新浪沪深 A 股成交额排行榜前 RANK_TOP 只（默认 300）+ 旧快照中已收录标的
@@ -26,9 +26,9 @@ function expandKey(p) {
   return p;
 }
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const OUT = join(ROOT, "src", "data", "market-real.ts");
-const OUT_INDEX = join(ROOT, "src", "data", "index-real.ts");
+const DATA_DIR = join(dirname(fileURLToPath(import.meta.url)), "../../../packages/engine/data");
+const OUT = join(DATA_DIR, "market-real.ts");
+const OUT_INDEX = join(DATA_DIR, "index-real.ts");
 
 const RANK_TOP = 300; // 成交额排行榜前 N 只
 const MAX_CODES = 380; // 总池上限（榜单 + 旧快照保留）

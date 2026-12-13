@@ -1,8 +1,8 @@
 # Arena · Ulanxx
 
-> [Ulanxx 生态](https://github.com/Ulanxx#ulanxx-生态)中的策略研究项目，使用 [Data](https://github.com/Ulanxx/zmzai-data) 提供的历史行情比较策略回测结果。
+> [Ulanxx 生态](https://github.com/Ulanxx#ulanxx-生态)中的策略研究项目，使用 [Data](../data/README.md) 提供的历史行情比较策略回测结果。
 > 参考：[ClawTrader — AI Trading Agent Arena](https://clawtrader.trade/leaderboard)
-> 产品思路：`../clawtrader-product-analysis.md` ｜ 路线图：`../zmzai-arena-roadmap-todolist.md`
+> 回测引擎见 [packages/engine](../../packages/engine)，两个服务的联调与发布见[仓库说明](../../README.md)。
 
 ## 技术栈
 
@@ -16,7 +16,7 @@
 ## 目录结构
 
 ```
-zmzai-arena/
+apps/web/
 ├── app/
 │   ├── globals.css            # 内联「纯白 + 荧光绿」token（与 zmzai-cloud 同源）+ 涨红跌绿工具类
 │   ├── layout.tsx            # 根布局（导航 + 全局样式）
@@ -28,10 +28,8 @@ zmzai-arena/
 ├── src/
 │   ├── components/           # Nav / TrustBanner / KpiCards / Leaderboard / AgentDetail
 │   ├── data/agents.ts        # TypeScript 类型 + 官方 Agent（仿真引擎生成）
-│   ├── lib/
-│   │   ├── sandbox-backtest.ts # 服务端：esbuild 打包引擎 → sandbox 内部 Agent API → 轮询取件
-│   │   └── backtest-assemble.ts # 回测链路组装（沙箱 / 本地降级共用，单一引擎来源）
-│   └── sim/                  # 仿真引擎：GBM 行情 + 策略 + 撮合（手续费/滑点/涨跌停）+ 风控
+│   └── lib/
+│       └── sandbox-backtest.ts # 提交构建好的回测脚本并轮询结果
 ├── scripts/backtest-entry.ts # 沙箱回测入口（esbuild 打包为单文件 CJS 提交执行）
 ├── next.config.ts            # transpilePackages: ["@zmzai/theme"] + serverExternalPackages: ["esbuild"]
 ├── postcss.config.mjs        # @tailwindcss/postcss
@@ -42,7 +40,8 @@ zmzai-arena/
 ## 本地运行
 
 ```bash
-pnpm install
+cd apps/web
+pnpm install --frozen-lockfile
 pnpm dev      # http://localhost:3000
 pnpm build    # 生产构建
 ```
@@ -52,10 +51,10 @@ pnpm build    # 生产构建
 创建智能体时，策略不再在浏览器本地跑仿真，而是提交到 **zmzai-sandbox（z.zmzai.cloud）隔离沙箱**真实回测：
 
 1. 服务端 `POST /api/backtest` 收到策略配置；
-2. esbuild 把 `src/sim` 引擎打包为单文件 CJS（`scripts/backtest-entry.ts` 入口），作为 snapshot 提交 sandbox 内部 Agent API（`Bearer SANDBOX_AGENT_SERVICE_SECRET`）；
+2. 生产构建时由 esbuild 把 `packages/engine` 引擎打包为单文件 CJS（`scripts/backtest-entry.ts` 入口），作为 snapshot 提交 sandbox 内部 Agent API（`Bearer SANDBOX_AGENT_SERVICE_SECRET`）；
 3. OpenSandbox 隔离执行回测（含撮合：手续费 / 滑点 / A股涨跌停约束），输出 `result.json` 产物；
 4. arena 轮询取回产物，前端展示「Sandbox 沙箱回测」徽章 + Run ID（可审计、可复现）；
-5. sandbox 不可达 / 限流 / 失败时自动降级服务端本地引擎（同一份 `src/sim` 源码，口径一致）。
+5. sandbox 不可达 / 限流 / 失败时自动降级服务端本地引擎（同一份 `packages/engine` 源码，口径一致）。
 
 > 需要环境变量：`SANDBOX_URL=https://z.zmzai.cloud`、`SANDBOX_AGENT_SERVICE_SECRET=<与 sandbox 生产一致的服务密钥>`。未配置时回测自动降级本地引擎，功能不受影响。
 

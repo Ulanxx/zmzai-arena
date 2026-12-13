@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import { AUTH_ORIGIN, type SessionUser } from "@/lib/auth";
-import { MARKET_DAYS, GLOBAL_SEED, type BacktestInput } from "@/lib/backtest-assemble";
-import type { StrategyConfig } from "@/sim/strategies";
+import { MARKET_DAYS, GLOBAL_SEED, type BacktestInput } from "@arena/engine/backtest-assemble";
+import type { StrategyConfig } from "@arena/engine/strategies";
 import { runBacktest } from "@/lib/sandbox-backtest";
 import { accountKey, consumeQuota, peekQuota, BillingStoreError } from "@/lib/billing-store";
 import { PLANS } from "@/lib/billing";

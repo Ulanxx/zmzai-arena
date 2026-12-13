@@ -11,16 +11,8 @@
 
 import { getDataEnv } from "@/config/env";
 import { traceHeaders } from "@/lib/telemetry";
-
-/** zmzai-data /api/v1/bars 返回的单根日线 */
-export interface DataBar {
-  date: string; // yyyy-mm-dd
-  open: number;
-  high: number;
-  low: number;
-  close: number;
-  volume: number;
-}
+import type { Bar as DataBar, BarRange } from "../../../../packages/contracts/market";
+export type { DataBar, BarRange };
 
 export class DataServiceError extends Error {
   readonly code: string;
@@ -39,8 +31,6 @@ function unavailable(err: unknown): DataServiceError {
   const msg = err instanceof Error ? err.message : String(err);
   return new DataServiceError("DATA_UNREACHABLE", `行情服务不可达：${msg}`, 503);
 }
-
-export type BarRange = "1m" | "3m" | "6m" | "1y";
 
 /**
  * 需要 N 根日线 → 该向 zmzai-data 请求多大的自然日窗口。

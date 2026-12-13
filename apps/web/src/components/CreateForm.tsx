@@ -17,8 +17,8 @@ import {
 import { FREE_MAX_SIM_DAYS } from "@/lib/billing";
 import { getAgent } from "@/data/agents";
 import { getUserAgent } from "@/lib/userAgents";
-import { STRATEGIES, type StyleKey } from "@/sim/strategies";
-import { INSTRUMENT_MAP, boardOf } from "@/sim/market";
+import { STRATEGIES, type StyleKey } from "@arena/engine/strategies";
+import { INSTRUMENT_MAP, boardOf } from "@arena/engine/market";
 
 const EMOJIS = ["🤖", "📈", "🐂", "🐻", "🧠", "⚡", "🎯", "🏆", "🧬", "🌟"];
 

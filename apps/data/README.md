@@ -1,5 +1,7 @@
 # Data · Ulanxx
 
+> 在仓库根目录运行 `pnpm dev:data`。以下命令以 `apps/data` 为工作目录。详见[合仓运行说明](../../README.md)。
+
 [Ulanxx 生态](https://github.com/Ulanxx#ulanxx-生态)中的行情服务，为 Arena 等应用提供 A 股与加密资产的日线和报价 API。
 
 `https://data.zmzai.cloud` · 本地 `http://127.0.0.1:3004`
@@ -21,7 +23,7 @@
 ## 目录
 
 ```
-zmzai-data/
+apps/data/
 ├── app/
 │   ├── api/
 │   │   ├── health/route.ts              # 健康检查（公开，?probe=1 探上游）

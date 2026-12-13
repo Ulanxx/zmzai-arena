@@ -1,18 +1,18 @@
-// zmzai 投研竞技场 — 数据层（由 src/sim 仿真引擎实时计算，替换原手写 mock）
+// zmzai 投研竞技场 — 数据层（由 packages/engine 仿真引擎实时计算，替换原手写 mock）
 //
 // 设计：静态人设/策略文案保留在此（UI 展示用），而持仓、决策日志、收益/回撤/夏普/风险分
 // 全部由仿真引擎逐日跑出。引擎只读取 ≤ 当前日的行情（反前瞻），风控护栏在引擎内强制执行。
 // 未来可把策略执行这一步替换为真实 zmzai-sandbox 调用，数据契约不变。
 
-import { buildMarket, tradeCalendar, INSTRUMENT_MAP } from "@/sim/market";
-import { REAL_MARKET, REAL_MARKET_META } from "@/data/market-real";
-import { REAL_INDEXES } from "@/data/index-real";
-import { BENCH_INDEX, excessOf, windowReturn, MARKET_DAYS, type Excess } from "@/sim/index-market";
-import { STRATEGIES, type StrategyConfig } from "@/sim/strategies";
-import { runSimulation, type Tier as SimTier, type RawDecision } from "@/sim/engine";
-import { type RiskPillar } from "@/sim/metrics";
-import { attributeReturn, type Attribution } from "@/sim/attribution";
-import { certifyRobustness, type RobustnessCert } from "@/sim/robustness";
+import { buildMarket, tradeCalendar, INSTRUMENT_MAP } from "@arena/engine/market";
+import { REAL_MARKET, REAL_MARKET_META } from "@arena/engine/data/market-real";
+import { REAL_INDEXES } from "@arena/engine/data/index-real";
+import { BENCH_INDEX, excessOf, windowReturn, MARKET_DAYS, type Excess } from "@arena/engine/index-market";
+import { STRATEGIES, type StrategyConfig } from "@arena/engine/strategies";
+import { runSimulation, type Tier as SimTier, type RawDecision } from "@arena/engine/engine";
+import { type RiskPillar } from "@arena/engine/metrics";
+import { attributeReturn, type Attribution } from "@arena/engine/attribution";
+import { certifyRobustness, type RobustnessCert } from "@arena/engine/robustness";
 import { computeIntegrityHash } from "@/lib/integrity";
 import {
   runStressTest,
@@ -20,7 +20,7 @@ import {
   type AgentStress,
   type SimSpec,
   type ScenarioResult,
-} from "@/sim/stress";
+} from "@arena/engine/stress";
 
 export type Tier = "Live" | "Forward" | "Backtest" | "Paper";
 export type ActionType = "BUY" | "SELL" | "HOLD" | "REJECT";
@@ -75,7 +75,7 @@ export interface Agent {
 }
 
 // 全市场行情只生成一次（确定性种子）：A 股标的替换为真实日 K（前复权，
-// 见 src/data/market-real.ts），大盘指数替换为真实点位，其余市场保持 GBM 模拟；
+// 见 packages/engine/data/market-real.ts），大盘指数替换为真实点位，其余市场保持 GBM 模拟；
 // 所有智能体共用同一段行情
 const GLOBAL_SEED = 20260825;
 export const market = buildMarket(MARKET_DAYS, GLOBAL_SEED, { ...REAL_MARKET, ...REAL_INDEXES });

@@ -1,0 +1,66 @@
+name: Build and deploy service
+on:
+  workflow_call:
+    inputs:
+      service:
+        type: string
+        required: true
+    secrets:
+      HK_DEPLOY_KEY:
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: production-${{ inputs.service }}
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: inputs.service == 'arena' || inputs.service == 'data'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: ${{ inputs.service == 'arena' && 'apps/web' || 'apps/data' }}
+    env:
+      APP_NAME: ${{ inputs.service }}
+      HK_HOST: 149.88.84.189
+      HK_USER: root
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: ${{ inputs.service == 'arena' && 'apps/web/pnpm-lock.yaml' || 'apps/data/pnpm-lock.yaml' }}
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+        env:
+          PNPM_FETCH_TIMEOUT: '300000'
+          PNPM_FETCH_RETRIES: '5'
+      - name: Test service
+        run: pnpm test
+      - name: Restore production env for build
+        run: |
+          mkdir -p ~/.ssh
+          umask 077
+          printf '%s\n' "${{ secrets.HK_DEPLOY_KEY }}" > ~/.ssh/id_ed25519
+          ssh -i ~/.ssh/id_ed25519 -o StrictHostKeyChecking=accept-new \
+            "${HK_USER}@${HK_HOST}" "envget ${APP_NAME}" > .env.production
+      - name: Refresh real A-share market data
+        if: inputs.service == 'arena'
+        run: node scripts/fetch-market.mjs
+        env:
+          MARKET_FETCH_SSH_HOST: ${{ env.HK_HOST }}
+          MARKET_FETCH_SSH_USER: ${{ env.HK_USER }}
+      - name: Build
+        run: pnpm build
+      - name: Pack standalone release
+        run: bash ../../scripts/pack.sh "$APP_NAME" "/tmp/$APP_NAME-$GITHUB_SHA.tar.gz"
+      - name: Upload and deploy
+        run: |
+          opts=(-i ~/.ssh/id_ed25519 -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 -o ServerAliveCountMax=3)
+          ssh "${opts[@]}" "${HK_USER}@${HK_HOST}" "store $APP_NAME $GITHUB_SHA" \
+            < "/tmp/$APP_NAME-$GITHUB_SHA.tar.gz"
+          ssh "${opts[@]}" "${HK_USER}@${HK_HOST}" "deploy $APP_NAME $GITHUB_SHA"

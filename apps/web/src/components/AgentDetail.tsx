@@ -9,10 +9,10 @@ import { fmtPct, riskColor, tierBadge, tierDesc, engineBadge, engineCls } from "
 import { computeIntegrityHash } from "@/lib/integrity";
 import { useIsFollowed, toggleFollow } from "@/lib/follows";
 import { TermHint } from "@/components/TermHint";
-import type { StressStatus } from "@/sim/stress";
-import type { RobustnessLabel } from "@/sim/robustness";
-import { REAL_INDEXES } from "@/data/index-real";
-import { BENCH_INDEX, BENCH_INDEX_NAME, MARKET_DAYS } from "@/sim/index-market";
+import type { StressStatus } from "@arena/engine/stress";
+import type { RobustnessLabel } from "@arena/engine/robustness";
+import { REAL_INDEXES } from "@arena/engine/data/index-real";
+import { BENCH_INDEX, BENCH_INDEX_NAME, MARKET_DAYS } from "@arena/engine/index-market";
 import { medalsOf, historyOf, loadSeasonSnapshots, MEDAL_LABEL, medalCls, leagueCls, LEAGUE_LABEL, leagueOf } from "@/lib/season";
 
 // 验证档案页：受众是投资小白，核心动作是「验证一个 Agent 再决定要不要跟」
