@@ -8,7 +8,7 @@ const ENDPOINTS: { method: string; path: string; desc: string }[] = [
 export default function Home() {
   return (
     <main className="mx-auto w-[min(100%-2.5rem,52rem)] py-16">
-      <p className="num text-[11px] tracking-[0.18em] text-ink-3 uppercase">zmzai.cloud · data</p>
+      <p className="num text-[11px] tracking-[0.18em] text-ink-3 uppercase">Ulanxx · Data</p>
       <h1 className="mt-3 text-3xl font-semibold text-ink">统一行情服务</h1>
       <p className="mt-3 text-[15px] text-ink-2">
         A股（Tushare）与加密 USDT 现货（Binance）的日线 / 报价 API。Provider 抽象 + 进程内 TTL 缓存 +
