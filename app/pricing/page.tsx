@@ -3,7 +3,7 @@ import { PricingClient } from "@/components/PricingClient";
 import { PLANS } from "@/lib/billing";
 
 export const metadata: Metadata = {
-  title: "定价 · Zmz AI Trader Arena",
+  title: "Arena · 定价",
 };
 
 // 定价与权益逐行对比（数据来自 lib/billing 单一事实来源，与后端配额一致）

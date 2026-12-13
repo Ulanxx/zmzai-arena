@@ -9,7 +9,7 @@ import {
 } from "@/components/BacktestWorkbench";
 
 export const metadata: Metadata = {
-  title: "回测工作台 · zmzai 投研竞技场",
+  title: "Arena · 回测工作台",
   description:
     "用官方智能体的策略配置跑回测：仿真（本地种子化行情，可复现）或实盘（zmzai-data 真实日线快照）。同一套引擎，含手续费/滑点/涨跌停约束。",
 };

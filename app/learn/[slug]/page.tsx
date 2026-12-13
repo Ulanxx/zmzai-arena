@@ -11,8 +11,8 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const a = articleBySlug(slug);
-  if (!a) return { title: "学堂 — Zmz AI Trader Arena" };
-  return { title: `${a.title} — Arena 学堂`, description: a.subtitle };
+  if (!a) return { title: "Arena · 学堂" };
+  return { title: `Arena · ${a.title}`, description: a.subtitle };
 }
 
 export default async function LearnArticlePage({ params }: { params: Promise<{ slug: string }> }) {

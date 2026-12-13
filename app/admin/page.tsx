@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { AdminConsole } from "@/components/AdminConsole";
 
 export const metadata: Metadata = {
-  title: "运营后台 · Zmz AI Trader Arena",
+  title: "Arena · 运营后台",
   // 运营后台不对搜索引擎开放
   robots: { index: false, follow: false },
 };

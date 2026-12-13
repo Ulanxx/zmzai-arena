@@ -19,7 +19,7 @@ export default async function MePage() {
         <div className="num text-[11px] tracking-[0.12em] text-ink-3">REQUIRED · ZMZAI UNIFIED ACCOUNT</div>
         <h1 className="mt-3 text-xl font-extrabold">请先登录</h1>
         <p className="mt-2 text-[14px] text-ink-2">
-          Zmz AI Trader Arena 使用 zmzai 统一账号（支持邮箱 / GitHub 登录），
+          Arena 使用 ZMZAI 统一账号（支持邮箱 / GitHub 登录），
           登录后自建策略云端同步（跨设备保留），关注列表保存在本地。
         </p>
         <a

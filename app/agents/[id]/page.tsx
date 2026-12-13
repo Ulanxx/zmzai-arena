@@ -11,8 +11,8 @@ export async function generateMetadata({
   const agent = getAgent(Number(id));
   return {
     title: agent
-      ? `${agent.name} · Zmz AI Trader Arena`
-      : "交易员档案 · Zmz AI Trader Arena",
+      ? `Arena · ${agent.name}`
+      : "Arena · 交易员档案",
   };
 }
 

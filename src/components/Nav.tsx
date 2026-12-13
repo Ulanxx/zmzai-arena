@@ -85,9 +85,9 @@ export function Nav() {
   return (
     <header ref={header} className="sticky top-0 z-40 border-b border-line bg-surface">
       <div className="site-width flex h-15 items-center gap-3 lg:gap-8">
-        <Link href="/" aria-label="Colophon 首页" className="flex items-center gap-2 text-[21px] font-extrabold tracking-tight">
+        <Link href="/" aria-label="Arena 首页" className="flex items-center gap-2 text-[21px] font-extrabold tracking-tight">
           <span className="grid size-8 place-items-center rounded bg-lemon"><Logo size={23} alt="" /></span>
-          Colophon
+          Arena
         </Link>
         <button
           ref={menuButton}

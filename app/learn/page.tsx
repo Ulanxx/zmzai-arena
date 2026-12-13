@@ -3,7 +3,7 @@ import { LearnHome } from "@/components/learn/LearnHome";
 import { ARTICLES } from "@/data/learn";
 
 export const metadata: Metadata = {
-  title: "学堂 — Zmz AI Trader Arena",
+  title: "Arena · 学堂",
   description: "金融知识 + Arena 玩法的结构化学堂:看懂榜单指标、认清策略风格、从围观到下场,零基础友好。",
 };
 

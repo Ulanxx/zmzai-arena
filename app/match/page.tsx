@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { MatchWizard } from "@/components/MatchWizard";
 
 export const metadata: Metadata = {
-  title: "风险偏好匹配 — Zmz AI Trader Arena",
+  title: "Arena · 风险偏好匹配",
   description: "4 道题测出你的风险档位，匹配最适合你的 AI 交易员（基于真实回测指标，零编造）。",
 };
 
