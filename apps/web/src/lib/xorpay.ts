@@ -1,5 +1,5 @@
 // XorPay(小鹅支付)网关库:个人开发者可接入的官方商户接口聚合(微信 native 扫码 / 支付宝 H5)。
-// 与 muzhi 站同款方案(muzhi/providers/payment/xorpay),签名与回调格式保持一致:
+// 与 Blog 站同款方案(blog/providers/payment/xorpay),签名与回调格式保持一致:
 // - 创建订单:POST {api}/api/pay/{aid},form 参数 + md5(name+payType+price+orderNumber+notifyUrl+secret)
 // - 回调:POST form(aoid/order_id/pay_price/pay_time/sign),验签 md5(aoid+order_id+pay_price+pay_time+secret)
 // 回调签名通过后订单真实成立(官方商户接口,资金由微信/支付宝清算直达个人银行卡),无需反查。

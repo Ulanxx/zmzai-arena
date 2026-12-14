@@ -1,5 +1,5 @@
 // mock XorPay 网关(3010):实现官方签名校验的 /api/pay/{aid} + 订单管理,用于本地全链路测试
-// 签名公式(与 src/lib/xorpay.ts / muzhi 一致):
+// 签名公式(与 src/lib/xorpay.ts / Blog 一致):
 //   建单: md5(name + pay_type + price + order_id + notify_url + app_secret)
 //   回调: md5(aoid + order_id + pay_price + pay_time + app_secret)
 import http from "node:http";
