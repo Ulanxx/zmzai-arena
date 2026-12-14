@@ -14,7 +14,7 @@
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
-    "@zmzai/contracts": "github:zmzai-cloud/zmzai-contracts#main",
+    "@zmzai/contracts": "github:zmzai-cloud/zmzai-packages#contracts-v0.1.0",
     "@zmzai/theme": "^0.9.10",
     "framer-motion": "^11.3.0",
     "next": "15.5.21",

@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@zmzai/contracts':
-        specifier: github:zmzai-cloud/zmzai-contracts#main
-        version: https://codeload.github.com/zmzai-cloud/zmzai-contracts/tar.gz/c5c150c6f6d3636a191049e463a87c5a27ac35c5(zod@3.25.76)
+        specifier: github:zmzai-cloud/zmzai-packages#contracts-v0.1.0
+        version: https://codeload.github.com/zmzai-cloud/zmzai-packages/tar.gz/31afff2745ae62eb2a4ae1af77e364ee6cc4904c(zod@3.25.76)
       '@zmzai/theme':
         specifier: ^0.9.10
         version: 0.9.10(@types/react-dom@19.2.5(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(tailwindcss@4.3.3)
@@ -935,8 +935,8 @@ packages:
   '@ungap/structured-clone@1.4.0':
     resolution: {integrity: sha512-1mEZtMKPM09vDmQt5y7YvmN2+DFTP7Tg0EWXdic8/C6VRnpb33e4ghisCIE3WZjsE2N8mf+QV1Zqh7ZFYLWInQ==}
 
-  '@zmzai/contracts@https://codeload.github.com/zmzai-cloud/zmzai-contracts/tar.gz/c5c150c6f6d3636a191049e463a87c5a27ac35c5':
-    resolution: {gitHosted: true, tarball: https://codeload.github.com/zmzai-cloud/zmzai-contracts/tar.gz/c5c150c6f6d3636a191049e463a87c5a27ac35c5}
+  '@zmzai/contracts@https://codeload.github.com/zmzai-cloud/zmzai-packages/tar.gz/31afff2745ae62eb2a4ae1af77e364ee6cc4904c':
+    resolution: {gitHosted: true, tarball: https://codeload.github.com/zmzai-cloud/zmzai-packages/tar.gz/31afff2745ae62eb2a4ae1af77e364ee6cc4904c}
     version: 0.1.0
     peerDependencies:
       zod: ^3.25.0
@@ -2247,7 +2247,7 @@ snapshots:
 
   '@ungap/structured-clone@1.4.0': {}
 
-  '@zmzai/contracts@https://codeload.github.com/zmzai-cloud/zmzai-contracts/tar.gz/c5c150c6f6d3636a191049e463a87c5a27ac35c5(zod@3.25.76)':
+  '@zmzai/contracts@https://codeload.github.com/zmzai-cloud/zmzai-packages/tar.gz/31afff2745ae62eb2a4ae1af77e364ee6cc4904c(zod@3.25.76)':
     dependencies:
       zod: 3.25.76
 
